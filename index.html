@@ -4,148 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#e9e7e2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#18191b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f4f7">
 <title>T2 설비 고장 등록</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 현장용. 장갑 낀 손으로 3초 안에 누를 수 있어야 함.
-   IDEA: 설비에 붙은 금속 명판(네임플레이트) — 리벳, 각인된 글자.
-   PICTURE: 화면 위쪽의 강철 명판에 설비명·코드·공정이 새겨져 있고, 아래에 큰 버튼 두 개.
-   COLOUR and TYPE: 콘크리트 회색 바탕, 강철 명판, 신고 빨강 / 수리 파랑. Pretendard + JetBrains Mono.
-   LAYOUT: 한 화면에 끝. 위 명판, 가운데 버튼 2개, 아래 안내 한 줄. */
-:root{color-scheme:light dark;
-  --bg:#e9e7e2;--ink:#17181a;--mute:#5f6166;--hatch:#d9d6cf;
-  --steel1:#f4f5f6;--steel2:#c9cdd2;--steel3:#9aa0a7;--engrave:#2b2e33;
-  --red:#d7261e;--red2:#a91b15;--blue:#1a56c4;--blue2:#123f93;--y:#ffd400}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#18191b;--ink:#efefee;--mute:#a3a5aa;--hatch:#222326;
-  --steel1:#8c939b;--steel2:#5d636b;--steel3:#3c4147;--engrave:#f2f4f6}}
+/* 토스 같은 깔끔한 앱 화면: 밝은 회색 바탕, 흰 카드, 큰 글씨, 색은 버튼에만. */
+:root{
+  --bg:#f2f4f7;--card:#fff;--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#e5e8eb;
+  --red:#f04452;--red-soft:#fff0f1;--blue:#3182f6;--blue-soft:#e8f3ff;--ok:#1fb45f;
+}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  background-image:repeating-linear-gradient(-45deg,transparent 0 22px,var(--hatch) 22px 23px);overflow-x:clip}
-.app{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
-  padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-.brand{font-weight:800;font-size:15px;letter-spacing:.02em}
-.brand span{display:inline-block;background:var(--ink);color:var(--bg);padding:2px 7px;border-radius:4px;margin-right:6px;font-family:"JetBrains Mono",monospace;font-size:13px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.07)}
-@media (prefers-color-scheme:dark){.chip{background:rgba(255,255,255,.09)}}
-.chip i{width:8px;height:8px;border-radius:50%;background:#2e9b4f;box-shadow:0 0 0 3px rgba(46,155,79,.2)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+  padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
 
-/* 명판 */
-.plate{position:relative;border-radius:14px;padding:22px 22px 20px;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 3px),
-             linear-gradient(160deg,var(--steel1),var(--steel2) 55%,var(--steel3));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.18),0 18px 30px -18px rgba(0,0,0,.55);
-  color:var(--engrave)}
-.plate::before{content:"";position:absolute;inset:8px;border:1px solid rgba(0,0,0,.18);border-radius:9px;pointer-events:none}
-.rivet{position:absolute;width:11px;height:11px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--steel2) 45%,var(--steel3) 100%);box-shadow:0 1px 1px rgba(0,0,0,.4)}
-.rivet.a{top:12px;left:12px}.rivet.b{top:12px;right:12px}.rivet.c{bottom:12px;left:12px}.rivet.d{bottom:12px;right:12px}
-.lab{font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.7;margin:0 0 2px 6px}
-.name{font-size:clamp(30px,9vw,42px);line-height:1.08;font-weight:800;margin:0 6px 14px;word-break:keep-all;overflow-wrap:anywhere;
-  text-shadow:0 1px 0 rgba(255,255,255,.55)}
-@media (prefers-color-scheme:dark){.name{text-shadow:0 1px 0 rgba(0,0,0,.5)}}
-.meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:0 6px;align-items:end}
-.code{font:700 15px/1.3 "JetBrains Mono",monospace;overflow-wrap:anywhere}
-.proc{font:700 15px/1 "JetBrains Mono",monospace;background:var(--engrave);color:var(--steel1);padding:7px 11px;border-radius:6px;white-space:nowrap}
-@media (prefers-color-scheme:dark){.proc{color:#2b2e33}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--sub)}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:-.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok);background:#e9f8ef;padding:6px 10px;border-radius:99px}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.wait{color:var(--mute);background:#eceff2}
 
-/* 버튼 */
-.acts{display:grid;gap:14px;margin:22px 0 14px}
-.btn{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 24px;align-items:center;gap:14px;
-  min-height:118px;padding:18px 18px 18px 16px;border-radius:18px;color:#fff;text-decoration:none;
-  box-shadow:0 6px 0 var(--shade),0 16px 26px -14px rgba(0,0,0,.6);transition:transform .08s ease,box-shadow .08s ease}
-.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--shade),0 8px 14px -10px rgba(0,0,0,.6)}
-.btn:focus-visible{outline:4px solid var(--y);outline-offset:3px}
-.btn.r{background:linear-gradient(180deg,#e8352c,var(--red));--shade:var(--red2)}
-.btn.b{background:linear-gradient(180deg,#2a68d6,var(--blue));--shade:var(--blue2)}
-.btn .ic{width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}
-.btn .ic svg{width:40px;height:40px}
-.btn b{display:block;font-size:clamp(25px,7vw,30px);line-height:1.1;font-weight:800}
-.btn small{display:block;font-size:14px;opacity:.9;margin-top:4px;line-height:1.35}
-.btn .go{width:24px;height:24px;opacity:.85}
-.btn.off{filter:grayscale(1);opacity:.45;pointer-events:none}
+.card{background:var(--card);border-radius:24px;padding:22px 22px 20px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.eq .lab{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.eq h1{font-size:clamp(30px,9vw,38px);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+.rows{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.row span{color:var(--mute)}
+.row b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pill{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 10px;font-weight:700}
 
-.hint{font-size:14px;color:var(--mute);text-align:center;margin:4px 0 0;line-height:1.5}
-.foot{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);font-family:"JetBrains Mono",monospace}
+.q{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:14px 4px 2px}
+.act{display:flex;align-items:center;gap:16px;padding:20px;border-radius:24px;background:var(--card);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .12s ease,background .12s ease;min-height:96px}
+.act:active{transform:scale(.97)}
+.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ic{flex:none;width:56px;height:56px;border-radius:18px;display:grid;place-items:center}
+.ic svg{width:30px;height:30px}
+.r .ic{background:var(--red-soft);color:var(--red)}
+.b .ic{background:var(--blue-soft);color:var(--blue)}
+.txt{flex:1}
+.txt b{display:block;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.txt small{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.go{flex:none;width:22px;height:22px;color:#b0b8c1}
+.r b{color:var(--red)}.b b{color:var(--blue)}
 
-/* 태그 없음 */
+.steps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 0}
+.steps em{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e5e8eb;color:var(--sub);font-size:11px;font-weight:700;margin-right:4px}
+.foot{margin-top:auto;padding-top:14px;text-align:center;font-size:12px;color:#b0b8c1}
+
 .empty{display:none}
-.noparam .plate,.noparam .acts,.noparam .hint{display:none}
+.noparam .eq,.noparam .q,.noparam .act,.noparam .steps{display:none}
 .noparam .empty{display:block}
-.empty{background:var(--bg);border:2px dashed var(--mute);border-radius:14px;padding:22px}
-.empty h1{font-size:26px;line-height:1.2;margin:0 0 8px}
-.empty p{margin:0 0 16px;color:var(--mute)}
+.empty h1{font-size:24px;line-height:1.3;margin:0 0 8px;letter-spacing:-.02em}
+.empty p{margin:0 0 18px;color:var(--sub);font-size:15px}
 .empty form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.empty input{font:600 16px "JetBrains Mono",monospace;padding:14px;border-radius:10px;border:1px solid var(--mute);background:transparent;color:var(--ink);min-height:50px;text-transform:uppercase}
-.empty button{font:700 16px Pretendard,system-ui,sans-serif;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);min-height:50px}
-.empty input:focus-visible,.empty button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.empty input{font:600 16px Pretendard,system-ui,sans-serif;padding:0 14px;border-radius:14px;border:0;background:var(--bg);color:var(--ink);min-height:52px;text-transform:uppercase}
+.empty button{font:700 16px Pretendard,system-ui,sans-serif;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:#fff;min-height:52px}
+.empty input:focus-visible,.empty button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101113;--card:#1c1d21;--ink:#f2f4f6;--sub:#c3c8cf;--mute:#8b95a1;--line:#2c2e33;--red-soft:#3a1c20;--blue-soft:#172a45}
+  .logo{background:#f2f4f6;color:#101113}
+  .chip{background:#163222}.chip.wait{background:#26282c}
+  .steps em{background:#2c2e33}
+}
 @media (prefers-reduced-motion:no-preference){
-  .plate{animation:drop .45s cubic-bezier(.2,.9,.3,1.2) both}
-  .btn{animation:rise .4s ease both}.btn.b{animation-delay:.07s}
-  @keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(-1.2deg)}}
-  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  .card,.act{animation:up .35s ease both}.r{animation-delay:.05s}.b{animation-delay:.1s}
+  @keyframes up{from{opacity:0;transform:translateY(10px)}}
 }
 </style>
 </head>
 <body>
 <main class="app" id="app">
   <div class="top">
-    <div class="brand"><span>T2</span>설비 고장 등록</div>
-    <div class="chip" id="chip"><i></i>NFC 인식</div>
+    <div class="brand"><span class="logo">T2</span>설비 고장 등록</div>
+    <div class="chip" id="chip"><i></i>태그 인식됨</div>
   </div>
 
-  <section class="plate" aria-label="설비 정보">
-    <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i><i class="rivet d"></i>
-    <p class="lab">설비명</p>
-    <h1 class="name" id="name">설비</h1>
-    <div class="meta">
-      <div><p class="lab" style="margin-left:0">TPM 코드</p><div class="code" id="code">-</div></div>
-      <div class="proc" id="proc" hidden>-</div>
+  <section class="card eq" aria-label="설비 정보">
+    <p class="lab">설비</p>
+    <h1 id="name">설비</h1>
+    <div class="rows">
+      <div class="row"><span>TPM 코드</span><b class="mono" id="code">-</b></div>
+      <div class="row" id="procRow" hidden><span>공정</span><b><span class="pill" id="proc">-</span></b></div>
     </div>
   </section>
 
-  <nav class="acts" aria-label="작업 선택">
-    <a class="btn r" id="report" href="#">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 5 37 34H3L20 5Z" fill="#fff"/><path d="M20 15v10" stroke="#d7261e" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="29.5" r="2.4" fill="#d7261e"/></svg></span>
-      <span><b>고장 신고</b><small>현장 작업자 · 증상만 간단히</small></span>
-      <svg class="go" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-    <a class="btn b" id="repair" href="#">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M27.5 5.5a8.5 8.5 0 0 0-8 11.3L6.3 30a3.3 3.3 0 0 0 4.7 4.7l13.2-13.2a8.5 8.5 0 0 0 11.3-8l-5.2 5.2-4.8-1.2-1.2-4.8 5.2-5.2Z" fill="#fff"/></svg></span>
-      <span><b>수리 완료</b><small>공무팀 · 원인과 조치 기록</small></span>
-      <svg class="go" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-  </nav>
-  <p class="hint">버튼을 누르면 설비 정보가 채워진 입력 화면이 열립니다.<br>제출하면 쉐어포인트 고장이력에 바로 기록됩니다.</p>
+  <p class="q">무엇을 하시겠어요?</p>
 
-  <section class="empty" aria-labelledby="eh">
-    <h1 id="eh">설비 태그를 찍어 주세요</h1>
-    <p>설비에 붙은 NFC 태그에 휴대폰 윗부분을 대면 이 화면이 설비 정보와 함께 열립니다. 태그가 안 되면 TPM 코드를 직접 입력하세요.</p>
+  <a class="act r" id="report" href="#">
+    <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 22 20.5H2L12 3.5Z" fill="currentColor"/><path d="M12 10v4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.25" fill="#fff"/></svg></span>
+    <span class="txt"><b>고장 신고</b><small>현장 작업자 · 증상만 간단히</small></span>
+    <svg class="go" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+
+  <a class="act b" id="repair" href="#">
+    <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16.6 3.2a5 5 0 0 0-4.7 6.6L3.9 17.8a2 2 0 0 0 2.8 2.8l8-8a5 5 0 0 0 6.6-4.7l-3 3-2.8-.7-.7-2.8 3-3Z" fill="currentColor"/></svg></span>
+    <span class="txt"><b>수리 완료</b><small>공무팀 · 원인과 조치 기록</small></span>
+    <svg class="go" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+
+  <p class="steps"><span><em>1</em>버튼 선택</span>·<span><em>2</em>내용 입력</span>·<span><em>3</em>제출하면 자동 기록</span></p>
+
+  <section class="card empty" aria-labelledby="eh">
+    <h1 id="eh">설비 태그를<br>찍어 주세요</h1>
+    <p>설비에 붙은 NFC 태그에 휴대폰 윗부분을 대면 바로 열려요. 태그가 안 되면 TPM 코드를 입력하세요.</p>
     <form id="manual">
       <input id="mcode" placeholder="T2-A-OTT-BNN-0001" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="TPM 코드">
       <button type="submit">열기</button>
     </form>
   </section>
 
-  <div class="foot"><span id="clock">--:--</span><span>TKG T2 · 설비개발팀</span></div>
+  <div class="foot"><span id="clock">--:--</span> · TKG T2 설비개발팀</div>
 </main>
 
 <script>
 {
-  // Microsoft Forms 「T2 설비 고장 등록」 미리 채우기 설정
   const FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=36FFFC-EZUqVopI3vfc1ydK-yLmnOh9Ph63Udmk_R9VUQzBNUVc5SjhXNEk2OTdQOFNLVDdGRjlVNC4u";
   const Q = {
-    code:  "r9ce838c3c32d414bb58aeb6b093aa9a5",
-    name:  "rda564ae1aef049b59f1232ac63d9a720",
-    kind:  "r28eabce2fb244528ae647e400219dcca",
-    proc:  "r14cafc1cb7964496b52125cd93a85f89"
+    code: "r9ce838c3c32d414bb58aeb6b093aa9a5",
+    name: "rda564ae1aef049b59f1232ac63d9a720",
+    kind: "r28eabce2fb244528ae647e400219dcca",
+    proc: "r14cafc1cb7964496b52125cd93a85f89"
   };
   const KIND_REPORT = "① 고장 신고 (현장 작업자)";
   const KIND_REPAIR = "② 수리 완료 (공무팀)";
@@ -154,8 +137,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Ap
   const code = (qs.get("c") || "").trim().toUpperCase();
   const name = (qs.get("n") || "").trim();
   const proc = (qs.get("p") || "").trim();
-
   const $ = id => document.getElementById(id);
+
   const build = kind => {
     const u = new URLSearchParams();
     u.set(Q.code, code);
@@ -167,11 +150,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Ap
 
   if (!code) {
     $("app").classList.add("noparam");
-    $("chip").textContent = "태그 대기";
+    $("chip").className = "chip wait";
+    $("chip").lastChild.textContent = "태그 대기";
   } else {
     $("name").textContent = name || "이름 미등록 설비";
     $("code").textContent = code;
-    if (proc) { $("proc").textContent = proc; $("proc").hidden = false; }
+    if (proc) { $("proc").textContent = proc; $("procRow").hidden = false; }
     $("report").href = build(KIND_REPORT);
     $("repair").href = build(KIND_REPAIR);
     document.title = (name || code) + " · T2 설비 고장 등록";
@@ -185,7 +169,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Ap
 
   const tick = () => {
     const d = new Date(), p = n => String(n).padStart(2, "0");
-    $("clock").textContent = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    $("clock").textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
   tick(); setInterval(tick, 15000);
 }
