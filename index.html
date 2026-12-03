@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
+<script>try{if(localStorage.getItem("t2-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f2f4f7">
+<meta name="theme-color" content="#f2f4f7" id="tc">
 <title>T2 설비 고장 등록</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -65,12 +66,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Ap
 .empty button{font:700 16px Pretendard,system-ui,sans-serif;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:#fff;min-height:52px}
 .empty input:focus-visible,.empty button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
-@media (prefers-color-scheme:dark){
-  :root{--bg:#101113;--card:#1c1d21;--ink:#f2f4f6;--sub:#c3c8cf;--mute:#8b95a1;--line:#2c2e33;--red-soft:#3a1c20;--blue-soft:#172a45}
-  .logo{background:#f2f4f6;color:#101113}
-  .chip{background:#163222}.chip.wait{background:#26282c}
-  .steps em{background:#2c2e33}
-}
+:root[data-theme=dark]{--bg:#101113;--card:#1c1d21;--ink:#f2f4f6;--sub:#c3c8cf;--mute:#8b95a1;--line:#2c2e33;--red-soft:#3a1c20;--blue-soft:#172a45}
+[data-theme=dark] .logo{background:#f2f4f6;color:#101113}
+[data-theme=dark] .chip{background:#163222}[data-theme=dark] .chip.wait{background:#26282c}
+[data-theme=dark] .steps em{background:#2c2e33}
+[data-theme=dark] .mode{background:#26282c;color:#f2f4f6}
+.right{display:flex;align-items:center;gap:8px}
+.mode{width:36px;height:36px;border-radius:50%;border:0;background:#e5e8eb;color:#4e5968;display:grid;place-items:center;cursor:pointer;padding:0}
+.mode svg{width:19px;height:19px}
+.mode:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mode .sun{display:none}[data-theme=dark] .mode .sun{display:block}[data-theme=dark] .mode .moon{display:none}
 @media (prefers-reduced-motion:no-preference){
   .card,.act{animation:up .35s ease both}.r{animation-delay:.05s}.b{animation-delay:.1s}
   @keyframes up{from{opacity:0;transform:translateY(10px)}}
@@ -81,7 +86,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Ap
 <main class="app" id="app">
   <div class="top">
     <div class="brand"><span class="logo">T2</span>설비 고장 등록</div>
-    <div class="chip" id="chip"><i></i>태그 인식됨</div>
+    <div class="right">
+      <div class="chip" id="chip"><i></i>태그 인식됨</div>
+      <button class="mode" id="mode" type="button" aria-label="흰색 / 검정 화면 전환">
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+    </div>
   </div>
 
   <section class="card eq" aria-label="설비 정보">
@@ -172,6 +183,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Ap
     $("clock").textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
   tick(); setInterval(tick, 15000);
+
+  const root = document.documentElement;
+  const applyTheme = t => {
+    root.dataset.theme = t;
+    $("tc").setAttribute("content", t === "dark" ? "#101113" : "#f2f4f7");
+  };
+  applyTheme(root.dataset.theme);
+  $("mode").addEventListener("click", () => {
+    const t = root.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(t);
+    try { localStorage.setItem("t2-theme", t); } catch (e) {}
+  });
 }
 </script>
 </body>
